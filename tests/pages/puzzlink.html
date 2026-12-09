@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8">
+<script type="module">
+import { decode, encode } from '../../src/penpa/codec.js';
+import { toFile } from '../../src/penpa/convert.js';
+import { fromPuzzlink } from '../../src/penpa/puzzlink.js';
+import { penpaTabsFromSlots } from '../../src/editor/modes.js';
+const pick = (f) => ({ nx: f.nx, ny: f.ny, space: f.space, cells: f.cells, gridStyle: (f.gridStyle || f.mode.grid).map(String), q: f.q, a: f.a, tags: f.tags, tabs: f.tabs, mode: f.mode,
+  gridtype: f.gridtype, canvasx: f.canvasx, canvasy: f.canvasy, centerN: f.centerN, source: f.source });
+window.ref = async (link) => pick(await decode(link));
+window.mine = async (url) => {
+  const { puzzle, mode, slots } = fromPuzzlink(url);
+  const file = toFile(puzzle, { mode: { ...mode, grid: puzzle.gridStyle }, tabs: penpaTabsFromSlots(slots), drawEdges: false });
+  return pick(await decode('x#' + (await encode(file))));
+};
+window.ready = true;
+</script>

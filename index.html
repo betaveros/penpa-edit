@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>β’s Penpa</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="row top">
+    <span id="name" data-own-text>β’s Penpa</span>
+    <button type="button" id="menu-grid">Grid</button>
+    <button type="button" id="menu-export">Export</button>
+    <button type="button" id="menu-load">Load</button>
+    <button type="button" id="room" hidden data-own-text></button>
+    <button type="button" id="settings" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 4.5h7M12.5 4.5H14M2 11.5h1.5M7 11.5h7"/><circle cx="10.75" cy="4.5" r="1.75"/><circle cx="5.25" cy="11.5" r="1.75"/></svg></button>
+    <button type="button" id="help" class="icon" aria-label="Help" title="Help">?</button>
+    <label class="icon globe" title="Language">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="6.4"/><ellipse cx="8" cy="8" rx="2.8" ry="6.4"/><path d="M1.6 8h12.8M2.6 4.6h10.8M2.6 11.4h10.8"/></svg>
+      <select id="language" aria-label="Language" data-own-text></select>
+    </label>
+  </div>
+  <div id="controls" data-own-text></div>
+
+  <p id="title" data-own-text></p>
+  <p id="status" data-own-text role="status"></p>
+  <details id="rules" hidden><summary>Rules</summary><p id="rules-text" data-own-text></p></details>
+
+  <div id="board-area"><canvas id="board" width="418" height="418"></canvas><div id="pointers" aria-hidden="true"></div></div>
+
+  <div id="keypad" hidden>
+    <nav id="keypad-sets" data-own-text></nav>
+    <div id="keypad-body">
+      <div id="keypad-keys" data-own-text></div>
+      <form id="keypad-text" class="row" hidden><input type="text" id="keypad-input" aria-label="Text"><button type="submit">Insert</button></form>
+      <div id="keypad-edit" data-own-text><button type="button" data-key="Backspace" aria-label="Backspace">⌫</button><button type="button" data-key="Delete">Del</button></div>
+    </div>
+  </div>
+
+  <div class="row" id="history">
+    <button type="button" id="undo">Undo</button>
+    <button type="button" id="redo">Redo</button>
+    <button type="button" id="erase-mode">Erase selected mode</button>
+    <button type="button" id="erase-all">Delete all</button>
+  </div>
+  <div class="row">
+    <span id="timer" data-own-text role="timer">0:00</span>
+    <button type="button" id="timer-toggle">Start</button>
+    <button type="button" id="timer-reset">Reset</button>
+  </div>
+  <div class="row" id="replay-bar" hidden>
+    <button type="button" id="rp-reset" title="Back to the start" aria-label="Back to the start"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 1h2v10H1zM11 1v10L4 6z" fill="currentColor"/></svg></button>
+    <button type="button" id="rp-back" title="Step back" aria-label="Step back"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M10 1v10L2 6z" fill="currentColor"/></svg></button>
+    <button type="button" id="rp-play">Play</button>
+    <button type="button" id="rp-forward" title="Step forward" aria-label="Step forward"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 1v10l8-5z" fill="currentColor"/></svg></button>
+    <label for="rp-speed">Speed</label>
+    <select id="rp-speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="20">20×</option></select>
+    <span id="rp-at" data-own-text role="status"></span>
+    <button type="button" id="rp-close">Close replay</button>
+  </div>
+</main>
+
+<!-- What each top button opens: one dialog, a tab for each thing it covers. The panels share one place, so the dialog is as tall as the tallest. -->
+<dialog id="grid-dialog" class="tabbed" data-menu="menu-grid" aria-label="Grid">
+  <header><nav class="tabs" role="tablist">
+    <button type="button" role="tab" id="new-grid" data-panel="new-dialog">New</button>
+    <button type="button" role="tab" id="transform" data-panel="transform-dialog">Transform</button>
+    <button type="button" role="tab" id="backdrop" data-panel="backdrop-dialog">Background</button>
+  </nav><button type="button" class="close x" aria-label="Close" title="Close">×</button></header>
+  <div class="body panels">
+    <section class="panel" id="new-dialog" role="tabpanel">
+  <form id="new-form">
+    <div class="fields">
+      <label for="new-type">Board</label><select class="wide" autofocus id="new-type" data-own-text></select>
+      <span class="pair" data-for="side"><label for="new-side">Side</label><input id="new-side" type="number" min="1" max="20" value="5"></span>
+      <span class="pair" data-for="blank"><label for="new-blank">Blank rings</label><input id="new-blank" type="number" min="0" max="6" value="0"></span>
+      <span class="pair" data-for="penrose_P3"><label for="new-order">Order</label><input id="new-order" type="number" min="3" max="30" value="5"></span>
+      <span class="pair" data-for="penrose_P3"><label for="new-seed">Seed</label><input id="new-seed" type="number" min="0.001" max="0.999" step="0.001" value="0.1"></span>
+      <span class="pair" data-for="square kakuro"><label for="new-cols">Columns</label><input id="new-cols" type="number" min="1" max="100" value="10"></span>
+      <span class="pair" data-for="square kakuro"><label for="new-rows">Rows</label><input id="new-rows" type="number" min="1" max="100" value="10"></span>
+      <span class="pair" data-for="sudoku"><label for="new-sudoku">Size</label><select id="new-sudoku"><option value="9">9×9</option><option value="8">8×8</option><option value="6">6×6</option><option value="4">4×4</option></select></span>
+      <label for="new-size">Cell size</label><input id="new-size" type="number" min="12" max="90" value="38">
+      <label for="new-lines">Grid lines</label><select id="new-lines"><option value="1">Solid</option><option value="2">Dotted</option><option value="3">None</option></select>
+    </div>
+    <p class="row" data-for="sudoku"><label class="inline" for="new-diag"><input type="checkbox" id="new-diag">Diagonal ╲</label>
+      <label class="inline" for="new-anti"><input type="checkbox" id="new-anti">Diagonal ╱</label>
+      <label class="inline" for="new-outside"><input type="checkbox" id="new-outside">Outside clues</label></p>
+    <p class="row"><label class="inline" for="new-dots"><input type="checkbox" id="new-dots">Dots at corners</label>
+      <label class="inline" for="new-frame"><input type="checkbox" id="new-frame" checked>Thick frame</label></p>
+    <p class="row"><button type="submit">Create</button><button type="button" id="new-update">Update display</button><button type="button" class="close">Cancel</button></p>
+  </form>
+    </section>
+    <section class="panel" id="transform-dialog" role="tabpanel">
+  <div id="transform-map">
+    <span id="transform-size" data-own-text></span>
+    <span class="side top"><button type="button" data-do="resize:top:-1" aria-label="Remove top row">−</button><button type="button" data-do="resize:top:1" aria-label="Add row above">+</button></span>
+    <span class="side left"><button type="button" data-do="resize:left:-1" aria-label="Remove left column">−</button><button type="button" data-do="resize:left:1" aria-label="Add column left">+</button></span>
+    <span class="turn">
+      <button type="button" data-do="rotate:-1" aria-label="Rotate left" title="Rotate left">⟲</button><button type="button" data-do="rotate:1" aria-label="Rotate right" title="Rotate right">⟳</button>
+      <button type="button" data-do="mirror:0" aria-label="Flip left-right" title="Flip left-right">⇄</button><button type="button" data-do="mirror:1" aria-label="Flip top-bottom" title="Flip top-bottom">⇅</button>
+    </span>
+    <span class="side right"><button type="button" data-do="resize:right:-1" aria-label="Remove right column">−</button><button type="button" data-do="resize:right:1" aria-label="Add column right">+</button></span>
+    <span class="side bottom"><button type="button" data-do="resize:bottom:-1" aria-label="Remove bottom row">−</button><button type="button" data-do="resize:bottom:1" aria-label="Add row below">+</button></span>
+  </div>
+    </section>
+    <section class="panel" id="backdrop-dialog" role="tabpanel">
+  <div class="fields">
+    <label for="bd-file">Picture</label><input class="wide" id="bd-file" type="file" accept="image/*">
+    <label for="bd-url">Address</label><input class="wide" autofocus id="bd-url" type="url">
+    <label for="bd-x">Left</label><input id="bd-x" type="number" value="0">
+    <label for="bd-y">Top</label><input id="bd-y" type="number" value="0">
+    <label for="bd-width">Width</label><input id="bd-width" type="number" min="1">
+    <label for="bd-height">Height</label><input id="bd-height" type="number" min="1">
+    <label for="bd-opacity">Opacity</label><input id="bd-opacity" type="number" min="0" max="100" value="100">
+  </div>
+  <p class="row"><label class="inline" for="bd-front"><input type="checkbox" id="bd-front" checked>In front of the board</label>
+    <label class="inline" for="bd-mask"><input type="checkbox" id="bd-mask" checked>Hide its white</label></p>
+  <p id="bd-note" data-own-text role="status"></p>
+  <p class="row"><button type="button" id="bd-remove">Remove</button></p>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="export-dialog" class="tabbed" data-menu="menu-export" aria-label="Export">
+  <header><nav class="tabs" role="tablist">
+    <button type="button" role="tab" id="screenshot" data-panel="shot-dialog">Screenshot</button>
+    <button type="button" role="tab" id="share" data-panel="share-dialog">Share</button>
+    <button type="button" role="tab" id="live" data-panel="live-dialog">Live</button>
+  </nav><button type="button" class="close x" aria-label="Close" title="Close">×</button></header>
+  <div class="body panels">
+    <section class="panel" id="shot-dialog" role="tabpanel">
+  <p><img id="shot" alt="The board as an image"></p>
+  <p class="row"><button type="button" id="shot-copy">Copy image</button><button type="button" id="shot-svg">Copy SVG</button>
+    <a id="shot-png-file" download="puzzle.png">PNG file</a><a id="shot-svg-file" download="puzzle.svg">SVG file</a></p>
+    </section>
+    <section class="panel" id="share-dialog" role="tabpanel">
+  <p><label for="meta-title">Title</label> <input autofocus id="meta-title" type="text"></p>
+  <p><label for="meta-author">Author</label> <input id="meta-author" type="text"></p>
+  <p><label for="meta-source">Source</label> <input id="meta-source" type="url"></p>
+  <p><label for="meta-rules">Rules</label> <textarea id="meta-rules" class="prose" rows="3"></textarea></p>
+  <p class="row" id="share-kind"><span>Link:</span>
+    <button type="button" data-kind="edit">Editing</button>
+    <button type="button" data-kind="solve">Solving</button>
+    <button type="button" data-kind="check">Solving with answer check</button>
+    <button type="button" data-kind="replay">Replay of this solve</button>
+    <button type="button" data-kind="contest">Contest</button></p>
+  <p><textarea id="share-link" rows="5" readonly spellcheck="false" aria-label="Link"></textarea></p>
+  <p class="row" id="share-compare" data-own-text></p>
+  <p id="share-note" data-own-text role="status"></p>
+  <p class="row"><button type="button" id="share-copy">Copy</button><a id="share-file" download="puzzle.txt">Text file</a></p>
+    </section>
+    <section class="panel" id="live-dialog" role="tabpanel">
+    <div id="live-off">
+      <p class="row"><button type="button" id="live-start" autofocus>Start a room with this board</button></p>
+    </div>
+    <div id="live-on" hidden>
+      <p><textarea id="live-link" rows="4" readonly spellcheck="false" aria-label="Link"></textarea></p>
+      <p id="live-state" data-own-text role="status"></p>
+      <p class="row"><button type="button" id="live-copy">Copy</button><button type="button" id="live-leave">Leave the room</button></p>
+    </div>
+    <div class="fields">
+      <label for="pref-name">Name</label><input id="pref-name" class="wide" data-pref="name" maxlength="24" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="row"><label class="inline"><input type="checkbox" data-pref="pointerNames">Names on pointers</label></p>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="load-menu" class="tabbed" data-menu="menu-load" aria-label="Load">
+  <header><nav class="tabs" role="tablist">
+    <button type="button" role="tab" id="load" data-panel="load-dialog">Link</button>
+    <button type="button" role="tab" id="io-sudoku" data-panel="io-dialog">I/O Sudoku</button>
+  </nav><button type="button" class="close x" aria-label="Close" title="Close">×</button></header>
+  <div class="body panels">
+    <section class="panel" id="load-dialog" role="tabpanel">
+  <form id="load-form">
+    <p><label for="load-link">Penpa or puzz.link address</label>, <label for="load-file">or a text file holding one</label> <input id="load-file" type="file" accept=".txt,.url,text/plain"></p>
+    <p><textarea autofocus id="load-link" rows="5" spellcheck="false"></textarea></p>
+    <p id="load-error" data-own-text role="alert"></p>
+    <p class="row"><button type="submit">Load</button><button type="button" class="close">Cancel</button></p>
+  </form>
+    </section>
+    <section class="panel" id="io-dialog" role="tabpanel">
+  <p><label for="io-text">Digits, row by row</label></p>
+  <p><textarea autofocus id="io-text" rows="5" spellcheck="false"></textarea></p>
+  <p class="row"><button type="button" id="io-import">Import</button><button type="button" id="io-export">Export</button></p>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="settings-dialog">
+  <header><h2>Settings</h2><button type="button" class="close x" aria-label="Close" title="Close">×</button></header>
+  <div class="body">
+    <h3>Display</h3>
+    <p class="row"><label class="inline"><input type="checkbox" data-pref="timer">Timer</label>
+      <label class="inline"><input type="checkbox" data-pref="outlineText">Outline on text</label></p>
+    <h3>Sudoku</h3>
+    <div class="fields">
+      <label for="pref-pencil">Centre marks</label><select id="pref-pencil" class="wide" data-pref="pencilSize"><option value="auto">Small from six digits on</option><option value="large">Large</option><option value="small">Small</option></select>
+    </div>
+    <p class="row"><label class="inline"><input type="checkbox" data-pref="normalBottom">Digits at the bottom of the cell</label>
+      <label class="inline"><input type="checkbox" data-pref="shortcuts">Z X C V switch mode</label></p>
+    <h3>Input</h3>
+    <p class="row"><label class="inline"><input type="checkbox" data-pref="keypad">Keypad</label>
+      <label class="inline"><input type="checkbox" data-pref="wheelTabs">Scroll wheel steps through Tab/↵</label></p>
+    <div class="fields">
+      <label for="pref-middle">Middle button</label><select id="pref-middle" class="wide" data-pref="middleButton"><option value="ping">Ping in a live room</option><option value="switch">Switch Problem and Solution</option><option value="none">Nothing</option></select>
+      <label for="pref-star">Star Battle dots (touch)</label><select id="pref-star" class="wide" data-pref="starDots"><option value="1">Near an edge</option><option value="2">Very near an edge</option><option value="3">Never</option></select>
+    </div>
+    <h3>Checking</h3>
+    <p class="row"><label class="inline"><input type="checkbox" data-pref="conflicts">Mark conflicts</label>
+      <label class="inline"><input type="checkbox" id="conflicts-here">Not in this puzzle</label></p>
+    <p class="row"><label class="inline"><input type="checkbox" data-pref="anyLineColor">Any colour matches a green line or edge in the answer</label></p>
+    <h3>Saving</h3>
+    <p class="row"><label class="inline"><input type="checkbox" data-pref="leaveWarning">Ask before leaving the page</label>
+      <label class="inline"><input type="checkbox" data-pref="addressSave">Keep the board in the page address</label></p>
+    <p class="row"><button type="button" id="settings-reset">Reset settings</button></p>
+  </div>
+</dialog>
+
+<dialog id="composite-dialog">
+  <header><h2 id="composite-title" data-own-text></h2><button type="button" class="close x" aria-label="Close" title="Close">×</button></header>
+  <div class="body">
+    <div id="composite-rows" data-own-text></div>
+    <p class="row"><button type="button" id="composite-reset">Reset to Penpa’s</button></p>
+  </div>
+</dialog>
+
+<dialog id="confirm-dialog">
+  <header><h2 id="confirm-title" data-own-text></h2><button type="button" class="close x" aria-label="Close" title="Close">×</button></header>
+  <div class="body">
+    <p id="confirm-text" data-own-text></p>
+    <p class="row"><button type="button" id="confirm-yes" data-own-text></button><button type="button" class="close" autofocus>Cancel</button></p>
+  </div>
+</dialog>
+
+<dialog id="help-dialog">
+  <header><h2>Help</h2><button type="button" class="close x" aria-label="Close" title="Close">×</button></header>
+  <div class="body">
+  <div id="help-body" data-own-text></div>
+  </div>
+</dialog>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

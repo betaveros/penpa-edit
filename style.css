@@ -1,0 +1,207 @@
+/* Plain controls above a board; rows wrap on narrow screens. The board is always drawn on white, so there is one light theme. */
+:root {
+  --page: #f0f0f0;
+  --ink: #111111;
+  --control: #ffffff;
+  --edge: #6b7a99;
+  --chosen: #ff9100;
+  --chosen-fill: #d9d9d9;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+
+[hidden] { display: none !important; }
+html { background: var(--page); }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.3 var(--body); }
+main { max-width: 816px; margin: 0 auto; padding: 12px 8px 32px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+#controls { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#replay-bar { justify-content: center; }
+[inert] { opacity: 0.5; }
+#controls .row { align-items: flex-start; flex-wrap: nowrap; }
+.label { flex: none; padding-top: 4px; }
+.choices { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-width: 0; }
+.choices.unit { flex-wrap: nowrap; }
+.inline { display: inline-flex; align-items: center; gap: 4px; }
+
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select { background: var(--control); border: 1px solid var(--edge); border-radius: 4px; padding: 3px 7px; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+button[aria-pressed="true"] { background: var(--chosen-fill); outline: 2px solid var(--chosen); outline-offset: -1px; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--chosen); outline-offset: 1px; }
+
+.swatch { padding: 2px; line-height: 0; position: relative; }
+.mouse-mark { position: absolute; right: -6px; bottom: -7px; width: 13px; height: 18px; }
+@media not (any-pointer: fine) { .mouse-mark { display: none; } } /* no mouse, no right button to mark */
+.swatch canvas, .slot canvas { display: block; border-radius: 2px; }
+/* An example button's name lies over the bottom of its drawing, as the digit keys lie over the colours. */
+.example small { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 8px; line-height: 1; white-space: nowrap; pointer-events: none; }
+.slot { display: inline-flex; }
+.slot button:first-child { display: inline-flex; align-items: center; gap: 5px; border-radius: 4px 0 0 4px; }
+.slot canvas { width: 18px !important; height: 18px !important; }
+.slot .remove { border-left: 0; border-radius: 0 4px 4px 0; padding: 3px 5px; }
+
+#title { margin: 0; font-weight: 600; }
+#title:empty, #status:empty { display: none; }
+#status { margin: 0; }
+#rules { align-self: stretch; }
+#rules-text { white-space: pre-wrap; margin: 4px 0; }
+
+#board { display: block; max-width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* Over the board, exactly: other people's pointers in a live room. */
+#board-area { position: relative; max-width: 100%; }
+#pointers { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#pointers > .pointer { position: absolute; margin: -1.5px 0 0 -1.5px; display: flex; align-items: flex-start; white-space: nowrap; transition: left 0.12s linear, top 0.12s linear; } /* glides between the places it is told of, about twelve a second */
+#pointers > .pointer > svg { flex: none; }
+#pointers > .pointer > span { margin: 12px 0 0 -2px; padding: 0 4px; border-radius: 3px; color: #fff; font-size: 11px; line-height: 15px; }
+#pointers > .pointer > span:empty, #pointers.nameless > .pointer > span { display: none; }
+#room[data-state="open"] { border-color: #1a9c3c; box-shadow: 0 0 0 1px #1a9c3c; } /* the room: green while connected, red when not */
+#room[data-state="lost"], #room[data-state="flooded"] { border-color: #d32f2f; box-shadow: 0 0 0 1px #d32f2f; }
+#pointers > .ping { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 15px solid; border-radius: 50%; box-sizing: border-box; animation: ping 0.7s ease-out both; }
+@keyframes ping { from { transform: scale(0.08); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+
+#keypad { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#keypad-sets { align-self: stretch; flex: none; margin: 0 -9px; } /* out to the screen's edges, like the mode tabs */
+#keypad-body { display: flex; align-items: stretch; gap: 10px; width: min(100%, 32.5em); }
+#keypad-keys { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, 2.6em); justify-content: center; align-content: start; }
+#keypad-keys button, #keypad-edit button { padding: 8px 0; }
+/* Erasing keys: a column of their own at the right, one over the other, as tall together as the keys beside them. */
+#keypad-edit { flex: none; display: grid; grid-template-columns: 2.8em; grid-auto-rows: minmax(2.2em, 1fr); }
+#keypad-text input { flex: 1; min-width: 0; background: var(--control); border: 1px solid var(--edge); border-radius: 4px; padding: 4px 6px; }
+#keypad-text { flex: 1; min-width: 0; align-self: center; }
+input[type="color"] { width: 2.2em; height: 1.9em; padding: 0 2px; background: var(--control); border: 1px solid var(--edge); border-radius: 4px; }
+#shot { max-width: 100%; }
+#timer { font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+dialog input[type="text"] { width: 100%; box-sizing: border-box; background: var(--control); border: 1px solid var(--edge); border-radius: 4px; padding: 2px 4px; }
+dialog textarea.prose { font: inherit; }
+
+dialog { background: var(--page); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; width: min(32em, calc(100vw - 48px)); }
+dialog h2 { margin: 0 0 8px; font-size: 1.1em; }
+dialog p { margin: 6px 0; }
+dialog textarea { width: 100%; box-sizing: border-box; font: 12px/1.3 ui-monospace, Menlo, Consolas, monospace; background: var(--control); border: 1px solid var(--edge); }
+dialog input[type="number"] { width: 5em; background: var(--control); border: 1px solid var(--edge); border-radius: 4px; padding: 2px 4px; }
+#load-error:empty, #share-note:empty { display: none; }
+
+/* Transform: the controls sit where they act, round a stand-in for the board. */
+#transform-map { display: grid; grid-template: "a top b" auto "left turn right" auto "c bottom d" auto / auto auto auto; gap: 8px; justify-content: center; align-items: center; justify-items: center; margin: 12px 0; }
+#transform-map .side { display: flex; gap: 4px; }
+#transform-size { grid-area: a; justify-self: start; align-self: start; font-variant-numeric: tabular-nums; }
+#transform-map .left, #transform-map .right { flex-direction: column; }
+#transform-map .top { grid-area: top; } #transform-map .bottom { grid-area: bottom; }
+#transform-map .left { grid-area: left; } #transform-map .right { grid-area: right; }
+#transform-map .turn { grid-area: turn; display: grid; grid-template-columns: auto auto; gap: 4px; padding: 14px; border: 2px solid var(--ink); }
+#transform-map button { min-width: 2.2em; font-size: 1.1em; }
+
+/* Help: a drawn example per mode, captions beside them; no boxes. */
+#help-dialog { width: min(46em, calc(100vw - 32px)); }
+.help-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 12px 20px; margin-bottom: 12px; }
+.help-modes figure { margin: 0; display: flex; gap: 10px; align-items: center; }
+.help-modes canvas { flex: none; width: 96px !important; height: 96px !important; }
+.help-keys { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 8px 0; }
+.help-keys dt { font-weight: 600; }
+.help-keys dd { margin: 0; }
+
+body.contest #share, body.contest #io-sudoku, body.contest #history, body.contest #transform, body.contest #backdrop { display: none; }
+dialog a { color: inherit; }
+/* A shape drawn in white only sits on a button that is grey all over (the same grey as its swatch's ground). */
+.swatch.ground, .swatch.ground[aria-pressed="true"] { background: #9aa0a8; }
+.swatch .note { position: absolute; right: 3px; bottom: 2px; font-size: 9px; line-height: 1; font-weight: 700; pointer-events: none; }
+.swatch .key { position: absolute; top: 3px; right: 4px; font-size: 12px; line-height: 1; font-weight: 700; pointer-events: none; }
+/* A dialog's title and close button stay put; what is under them scrolls. */
+dialog { padding: 0; max-height: calc(100dvh - 24px); box-sizing: border-box; overflow: hidden; }
+dialog[open] { display: flex; flex-direction: column; }
+dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 0 16px; }
+dialog > header h2 { margin: 0; }
+dialog > .body { overflow: auto; padding: 8px 16px 16px; }
+dialog .x { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 24px; line-height: 1; cursor: pointer; }
+dialog .x:hover { background: var(--control); }
+#replay-bar button svg { display: block; }
+#rp-at { font-variant-numeric: tabular-nums; }
+/* Top row: three menus, then Help and Language as icons. */
+.icon { display: inline-flex; align-items: center; justify-content: center; min-width: 2.2em; font-weight: 600; }
+.globe { position: relative; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 4px; background: var(--control); align-self: stretch; cursor: pointer; }
+.globe select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.globe:focus-within { outline: 2px solid var(--chosen); outline-offset: 1px; }
+dialog { max-width: calc(100vw - 16px); }
+dialog > header { align-items: center; }
+dialog > header h2 { align-self: center; }
+dialog .x { width: 30px; height: 30px; }
+label.off { opacity: 0.45; }
+body.contest #live { display: none; }
+#live-link { width: 100%; box-sizing: border-box; }
+.crow { align-items: center; gap: 4px; margin: 6px 0; }
+.crow select { max-width: 100%; }
+.chip { border-radius: 999px; padding: 2px 8px; }
+.crow .x { width: 26px; height: 26px; font-size: 18px; margin-left: auto; }
+.crow + .crow { margin-top: 16px; }
+#composite-rows h3 { display: flex; align-items: center; gap: 8px; margin: 18px 0 4px; font-size: 1em; }
+#composite-rows h3 button { padding: 0 8px; font-weight: normal; }
+
+/* Tabs: one line of them on a baseline; the chosen tab is open below, onto what it shows. A strip too long for its place scrolls sideways and fades at the end that has more. */
+.tabs { display: flex; flex: 1; align-items: flex-end; min-width: 0; box-shadow: inset 0 -1px 0 var(--edge); }
+.tabs, .strip { --l: 0px; --r: 0px; overflow-x: auto; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
+.tabs::-webkit-scrollbar, .strip::-webkit-scrollbar { display: none; }
+.more-left { --l: 28px; }
+.more-right { --r: 28px; }
+/* A row of buttons kept to one line: room around them so a pressed button's ring is not cut off. */
+.choices.strip { flex-wrap: nowrap; padding: 3px 3px 8px; margin: -3px -3px -8px; } /* below, room for the mouse that marks the right button's colour */
+.choices.strip > * { flex: none; }
+.tabs > button + button { margin-left: -1px; }
+.tabs > button { flex: none; margin-bottom: 1px; padding: 3px 6px; border: 1px solid var(--edge); border-bottom: 0; border-radius: 5px 5px 0 0; background: #e2e3e6; color: #3d424b; white-space: nowrap; }
+.tabs > button[aria-selected="true"] { position: relative; margin-bottom: 0; padding-bottom: 4px; background: var(--page); color: var(--ink); }
+.tabs > button:focus-visible { outline-offset: -2px; }
+/* Tabs that are pictures: the shape families. */
+.tabs.pictures > button { padding: 3px 3px 2px; }
+.tabs.pictures > button[aria-selected="true"] { padding-bottom: 3px; }
+.tabs.pictures canvas { display: block; border-radius: 2px; }
+/* A tabbed dialog's panels all lie in one place, so it is as tall as the tallest and does not jump between tabs. */
+/* The baseline runs the whole width of what the tabs sit in: the screen for the page's strips, the dialog for a dialog's. */
+html { overflow-x: clip; }
+/* On the page the tabs head a box of what they decide. It reaches one pixel past the page's margins, so a screen no wider than the page shows only its bottom edge. */
+.tabset { margin: 0 -9px; }
+/* Its rows share a line where they fit, well apart; a row too long for that takes lines of its own and wraps. */
+.tabpanel { display: flex; flex-flow: row wrap; align-items: center; gap: 6px 16px; min-height: 6px; padding: 8px; border: 1px solid var(--edge); border-top: 0; }
+.tabpanel > .row { flex: 0 1 auto; min-width: 0; }
+.tabpanel > .row:has(> .tabs) { flex: 0 0 calc(100% + 16px); margin: 0 -8px; }
+.tabpanel .tabs { padding-left: 8px; }
+dialog.tabbed > header { padding-left: 16px; align-items: flex-end; box-shadow: inset 0 -1px 0 var(--edge); }
+dialog.tabbed > header .tabs { box-shadow: none; }
+dialog.tabbed .x { align-self: center; margin-bottom: 4px; }
+dialog.tabbed > .body { padding-top: 12px; }
+.panels { display: grid; }
+.panels > .panel { grid-area: 1 / 1; min-width: 0; }
+.panels > .panel:not(.on) { visibility: hidden; }
+
+/* Labelled inputs line up as a grid: label, box, label, box; one pair to a line where there is no room for two. */
+.fields { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 6px 8px; align-items: center; margin: 6px 0; }
+.fields > .pair { display: contents; }
+.fields > .pair[hidden] { display: none; }
+.fields input[type="number"], .fields select:not(.wide) { width: 100%; box-sizing: border-box; min-width: 0; max-width: 8em; }
+.fields > .wide { grid-column: 2 / -1; width: 100%; box-sizing: border-box; min-width: 0; }
+.fields > input[type="url"] { background: var(--control); border: 1px solid var(--edge); border-radius: 4px; padding: 2px 4px; }
+@media (max-width: 330px) { .fields { grid-template-columns: max-content minmax(0, 1fr); } }
+/* Where the box's sides are off-screen, the first tab still keeps the page's margin. */
+@media (max-width: 834px) { .tabset > .row > .tabs, #keypad-sets { padding-left: 9px; } }
+/* Every strip of tabs can be scrolled a little past its last tab, as it starts a little before its first. */
+.tabs::after { content: ''; flex: none; width: 9px; }
+
+#name { font-weight: 600; margin-right: 4px; white-space: nowrap; }
+dialog h3 { margin: 12px 0 2px; font-size: 1em; }
+dialog h3:first-child { margin-top: 0; }
+dialog a { color: inherit; }
+
+/* Custom colour as one of the choices: a button joined to a well that holds the browser's colour picker. */
+.fused { display: inline-flex; align-self: stretch; }
+.fused > button { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.fused > .well { display: flex; align-items: center; padding: 0 4px; border: 1px solid var(--edge); border-left: 0; border-radius: 0 4px 4px 0; background: var(--page); }
+.fused input[type="color"] { width: 26px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+
+/* The chevron that folds the mode tabs away: plain text with its mark, no button chrome. */
+.fold { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 4px 4px 0 0; border: 0; background: none; font: inherit; font-weight: 600; line-height: inherit; } /* padded as .label is, to share its baseline */
+/* The Tab list runs out to the edge its tools scroll under, like the tabs, and at its end leaves the same 9px. */
+[data-row="tab"] > .strip { flex: 1; min-width: 0; margin-right: -9px; }
+[data-row="tab"] > .strip::after { content: ''; flex: none; width: 1px; } /* with the gap before it and the padding after, 9px */

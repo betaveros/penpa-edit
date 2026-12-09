@@ -1,0 +1,15 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(); me = b.new_context(locale='en-US', device_scale_factor=2, viewport={'width': 390, 'height': 700}).new_page(); errs=[]; me.on('pageerror', lambda e: errs.append(str(e)))
+    me.goto('http://localhost:8802/index.html'); me.wait_for_function('!!window.app && !!app.editor')
+    op = lambda: me.evaluate('[...document.querySelectorAll("dialog[open]")].map(d => d.id).join()')
+    me.evaluate('app.newGrid(5,5,38)'); me.click('#menu-grid'); me.click('#new-form button[type=submit]'); me.wait_for_timeout(80); print('empty board, create ->', op() or 'no question')
+    me.evaluate('app.editor.puzzle.set("surface", app.editor.grid.cells[0], 1)'); me.click('#menu-grid'); me.click('#new-form button[type=submit]'); me.wait_for_timeout(80); print('with work ->', op()); me.screenshot(path='out/c1.png')
+    me.keyboard.press('Enter'); me.wait_for_timeout(50); print('enter (cancel) ->', op(), 'marks', me.evaluate('Object.keys(app.editor.puzzle.layers.q.marks.surface).length'))
+    me.click('#new-form button[type=submit]'); me.click('#confirm-yes'); me.wait_for_timeout(80); print('confirm ->', op() or 'closed', 'marks', me.evaluate('Object.keys(app.editor.puzzle.layers.q.marks.surface).length'))
+    me.evaluate('app.editor.puzzle.set("surface", app.editor.grid.cells[0], 1)')
+    solve = me.evaluate('app.link("http://x/", "solve")')
+    me.click('#menu-load'); me.fill('#load-link', solve); me.click('#load-form button[type=submit]'); me.wait_for_timeout(100); print('load with work ->', op()); me.click('#confirm-yes'); me.wait_for_timeout(200); print('loaded ->', op() or 'closed', 'layer', me.evaluate('app.editor.layerId'))
+    me.keyboard.press('F2'); me.wait_for_timeout(80); print('F2 on solve link ->', op(), me.evaluate('app.editor.layerId')); me.click('#confirm-yes'); me.wait_for_timeout(50); print('layer', me.evaluate('app.editor.layerId'))
+    me.keyboard.press('F3'); me.keyboard.press('F2'); me.wait_for_timeout(50); print('second time ->', op() or 'no question', me.evaluate('app.editor.layerId'), errs)
+    b.close()
