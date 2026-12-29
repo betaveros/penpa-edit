@@ -46,10 +46,18 @@ function toLayer(grid, marks, colors) {
   return new Layer(marks, colors);
 }
 
+/** A link can name any size; one far past what Penpa or this editor can make would only hang the page. */
+function refuseHuge(file, square) {
+  const most = square ? 300 : 60, space = Array.isArray(file.space) ? file.space.map((n) => Math.abs(Number(n)) || 0) : [];
+  const across = [file.nx, file.ny].map((n, i) => (n || 0) + (square ? (space[2 - 2 * i] || 0) + (space[3 - 2 * i] || 0) : 0));
+  if (Math.max(...across, ...space) > most || Math.max(file.canvasx || 0, file.canvasy || 0) > 32767 || file.size > 500) throw new Error('This board is too large.');
+}
+
 /** Build a Puzzle from a decoded Penpa link. */
 export function toPuzzle(file) {
   const square = SQUARE_TYPES.includes(file.gridtype);
   if (!square && !BOARD_TYPES.includes(file.gridtype)) throw new UnsupportedGrid(file.gridtype);
+  refuseHuge(file, square);
   const layout = {
     nx: file.nx, ny: file.ny, size: file.size, space: file.space, theta: file.theta, reflect: file.reflect,
     canvasx: file.canvasx, canvasy: file.canvasy, centerN: file.centerN, centerN0: file.centerN0,

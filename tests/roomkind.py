@@ -10,7 +10,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); errs = []
     def ready(g): g.wait_for_function('!!window.app && !!app.editor'); g.wait_for_timeout(700)
     def page(url):
-        g = b.new_context(viewport={'width': 390, 'height': 800}).new_page(); g.on('pageerror', lambda e: errs.append(str(e)[:300])); g.goto(url); ready(g); return g
+        g = b.new_context(bypass_csp=True, viewport={'width': 390, 'height': 800}).new_page(); g.on('pageerror', lambda e: errs.append(str(e)[:300])); g.goto(url); ready(g); return g
     layer = lambda g: g.evaluate('app.editor.layerId')
     asked = lambda g: g.evaluate("document.querySelector('dialog[open]')?.id || ''")
     edit = lambda g, name: g.click(f'[data-row=edit] button:text-is("{name}")')

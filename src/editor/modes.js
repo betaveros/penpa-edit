@@ -199,7 +199,7 @@ const PENPA_TABS = {
 };
 
 export function slotsFromPenpaTabs(names) {
-  return (names || []).filter((n) => PENPA_TABS[n]).map((n) => ({ tool: PENPA_TABS[n][0], sub: PENPA_TABS[n][1] }));
+  return (Array.isArray(names) ? names : []).filter((n) => Object.hasOwn(PENPA_TABS, n)).map((n) => ({ tool: PENPA_TABS[n][0], sub: PENPA_TABS[n][1] }));
 }
 export function penpaTabsFromSlots(slots) {
   const out = [];

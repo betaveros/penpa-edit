@@ -36,7 +36,10 @@ export function entriesOf(log) {
   return out.reverse();
 }
 
-/** Plays steps onto a puzzle's solution layer. Each step is one undo step, so stepping back is undo. */
+/**
+ * Plays steps onto a puzzle's solution layer. Each step is one undo step, so stepping back is undo.
+ * Entries come from a link, so a name in one counts only if it is a real mark table: `__proto__` is not.
+ */
 export class Replay {
   constructor(puzzle, entries, info = {}) {
     this.puzzle = puzzle;
@@ -62,8 +65,8 @@ export class Replay {
     for (const [prop, key, value, layer] of step.ops) {
       if (layer !== 'a') continue; // erased grid lines belong to the problem and are already there
       if (LISTS.includes(prop)) { if (key === -1 && value) p.setList(prop, [...p.marks[prop], value]); }
-      else if (prop === 'move') { for (const kind of Object.keys(key)) if (key[kind] !== value) { p.set(kind, value, p.get(kind, key[kind])); p.delete(kind, key[kind]); } }
-      else if (p.marks[prop]) p.set(prop, key, value === null ? undefined : value);
+      else if (prop === 'move') { for (const kind of Object.keys(key)) if (Object.hasOwn(p.marks, kind) && !LISTS.includes(kind) && key[kind] !== value) { p.set(kind, value, p.get(kind, key[kind])); p.delete(kind, key[kind]); } }
+      else if (Object.hasOwn(p.marks, prop)) p.set(prop, key, value === null ? undefined : value);
     }
     if (!p.open.ops.length) p.recordCustom(() => {}, () => {}); // keep one undo step per replay step
     p.commit();

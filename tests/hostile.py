@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 def post(room, msg):
     urllib.request.urlopen(urllib.request.Request('http://localhost:8803/room/' + room, data=json.dumps(msg).encode(), method='POST')).read()
 with sync_playwright() as p:
-    b = p.chromium.launch(); me = b.new_context(locale='en-US', device_scale_factor=2).new_page(); errs = []; me.on('pageerror', lambda e: errs.append(str(e)[:120]))
+    b = p.chromium.launch(); me = b.new_context(bypass_csp=True, locale='en-US', device_scale_factor=2).new_page(); errs = []; me.on('pageerror', lambda e: errs.append(str(e)[:120]))
     me.goto('http://localhost:8803/'); me.wait_for_function('!!window.app && !!app.editor')
     me.evaluate('app.newGrid(5, 5, 38)'); me.evaluate('app.joinRoom({id: "hostile-room-1"})'); me.wait_for_function('app.room && app.room.state === "open"'); me.wait_for_timeout(300)
     cells = me.evaluate('app.editor.grid.cells')

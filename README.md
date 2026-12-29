@@ -107,6 +107,13 @@ colour matching green in the answer check, a warning before leaving, and keeping
 address. Left out on purpose: Penpa's layouts, dark theme, TinyURL shortening and the quick panel button.
 The keypad's character sets (`ui/keysets.js`) are Penpa's panel sets, with a Text tab for typing whole text.
 
+## Safety of links
+
+A link's contents are treated as hostile. They reach the page as text or as drawing on a canvas, never as HTML; names in
+them count only if they are real mark tables, tools or tabs; boards far larger than any editor makes are refused. A Content
+Security Policy in `index.html` lets only the site's own files run as script. One thing a link can do, as in Penpa: a
+background picture named by address is fetched on opening, so its host sees the visit.
+
 ## Live rooms
 
 Export → Live makes a room with the current board on the server the page came from and gives its link;

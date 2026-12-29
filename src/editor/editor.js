@@ -24,6 +24,7 @@ export class Editor {
     this.preview = {};                  // transient things to draw: {freeEnds, freeColor}
     this.listeners = new Set();
     this.host = new PenpaHost(this);
+    if (!Object.hasOwn(LAYER_OF, this.mode.qa)) this.mode.qa = 'pu_q';
     this.mode.grid = puzzle.gridStyle; // one copy; the puzzle owns it
     puzzle.active = LAYER_OF[this.mode.qa];
     puzzle.onChange(() => this.redraw());

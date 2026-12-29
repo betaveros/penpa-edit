@@ -4,7 +4,7 @@ STATE = '''() => { const p = app.editor.puzzle, o = { nx: p.grid.nx, ny: p.grid.
 with sync_playwright() as p:
     b = p.chromium.launch()
     def page():
-        pg = b.new_context(locale='en-US').new_page(); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)[:200])); return pg
+        pg = b.new_context(bypass_csp=True, locale='en-US').new_page(); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)[:200])); return pg
     A, B = page(), page()
     def same(*pages, wait=500):
         pages[0].wait_for_timeout(wait); s = [pg.evaluate(STATE) for pg in pages]; return all(x == s[0] for x in s), s[0][:110]
