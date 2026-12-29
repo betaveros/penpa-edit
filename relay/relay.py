@@ -29,7 +29,6 @@
 
 import asyncio
 import json
-import math
 import os
 import re
 import time
@@ -62,7 +61,7 @@ class Room:
 
 rooms = {}  # id → Room
 file_of = lambda id: os.path.join(DATA_DIR, id + '.json')
-dumps = lambda value: json.dumps(value, ensure_ascii=False, separators=(',', ':'))  # no line breaks, so one message is one event
+dumps = lambda value: json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',', ':'))  # no line breaks, so one message is one event
 
 
 def room_of(id):
@@ -128,7 +127,7 @@ async def events(request, room, who):
 
 KEY = re.compile(r'[0-9]+(,[0-9]+)*')
 NAME = re.compile(r'[A-Za-z_]{1,40}')
-finite = lambda n: isinstance(n, (int, float)) and not isinstance(n, bool) and math.isfinite(n)
+finite = lambda n: isinstance(n, (int, float)) and not isinstance(n, bool) and abs(n) < 1e300  # false for NaN and the infinities
 
 
 def valid_op(op):
@@ -168,7 +167,7 @@ async def post(request, room):
     msg = None
     try:
         msg = json.loads(body.decode('utf-8'), parse_constant=refuse)
-        dumps(msg).encode()  # a lone surrogate parses but could not be sent on or saved
+        dumps(msg).encode()  # a lone surrogate, or a number too large (1e999), parses but could not be sent on or saved
     except (ValueError, RecursionError):
         msg = None  # refused below
     if msg is None or not valid(msg):
