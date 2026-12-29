@@ -48,6 +48,17 @@ function kindsIn(answer) {
   return kinds;
 }
 
+// The room button's picture: a signal, with a tick in place of its dot in a room and a stroke through it when the room is not connected.
+const ROOM_SVG = (body) => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const ROOM_OUTER = '<path d="M3.2 3.2a6.8 6.8 0 0 0 0 9.6M12.8 3.2a6.8 6.8 0 0 1 0 9.6"/>';
+const ROOM_INNER = '<path d="M5.3 5.3a3.8 3.8 0 0 0 0 5.4M10.7 5.3a3.8 3.8 0 0 1 0 5.4"/>';
+const ROOM_DOT = '<circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>';
+const ROOM_ICON = {
+  '': ROOM_SVG(ROOM_DOT + ROOM_INNER + ROOM_OUTER),
+  open: ROOM_SVG('<path d="M5.9 8.1l1.5 1.6 2.7-3.3" stroke-width="1.6"/>' + `<g opacity=".5">${ROOM_INNER}${ROOM_OUTER}</g>`), // the arcs stand back so that the tick reads
+  off: ROOM_SVG(ROOM_DOT + ROOM_INNER + ROOM_OUTER + '<path d="M2.5 13.5 13.5 2.5" stroke-width="1.5"/>'),
+};
+
 class App {
   constructor() {
     this.canvas = $('board');
@@ -401,9 +412,16 @@ class App {
   }
   showRoom() {
     const r = this.room;
-    $('room').hidden = !r;
-    $('room').dataset.state = r ? r.state : '';
-    if (r) $('room').textContent = r.state === 'open' ? t('Live · {0}', r.members) : t({ lost: 'Live · reconnecting', flooded: 'Live · stopped' }[r.state] || 'Live · connecting');
+    // One icon, there whenever rooms are on offer: plain outside a room, green with a tick and the head count in one, red and struck through in a room that is not connected (yet, or any more).
+    const state = !r ? '' : r.state === 'open' ? 'open' : 'off';
+    const says = !r ? t('Live') : r.state === 'open' ? t('Live · {0}', r.members) : t({ lost: 'Live · reconnecting', flooded: 'Live · stopped' }[r.state] || 'Live · connecting');
+    const button = $('room');
+    button.hidden = !this.hasRelay;
+    button.dataset.state = state;
+    button.title = says; button.setAttribute('aria-label', says);
+    // The button is one width always. The head count sits beside the picture: smaller with two digits, and past that just "many".
+    const n = state === 'open' ? Math.max(1, Math.floor(Number(r.members)) || 1) : 0;
+    button.innerHTML = ROOM_ICON[state] + (n ? `<span${n > 9 ? ' class="small"' : ''}>${n > 99 ? '∞' : n}</span>` : '');
     this.fillLive?.();
   }
 
@@ -579,7 +597,7 @@ class App {
 
     // Live rooms: Export → Live, offered when the server the page came from is also a relay (relay/relay.py).
     $('live').hidden = true;
-    this.relay = findRelay().then((relay) => { $('live').hidden = !relay; return relay; });
+    this.relay = findRelay().then((relay) => { $('live').hidden = !relay; this.hasRelay = !!relay; this.showRoom(); return relay; });
     this.fillLive = () => {
       const r = this.room;
       $('live-off').hidden = !!r; $('live-on').hidden = !r;

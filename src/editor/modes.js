@@ -85,6 +85,16 @@ export const SEGMENTS = {
   0: [1, 1, 1, 0, 1, 1, 1], 1: [0, 0, 1, 0, 0, 1, 0], 2: [1, 0, 1, 1, 1, 0, 1], 3: [1, 0, 1, 1, 0, 1, 1], 4: [0, 1, 1, 1, 0, 1, 0],
   5: [1, 1, 0, 1, 0, 1, 1], 6: [1, 1, 0, 1, 1, 1, 1], 7: [1, 0, 1, 0, 0, 1, 0], 8: [1, 1, 1, 1, 1, 1, 1], 9: [1, 1, 1, 1, 0, 1, 1],
 };
+/**
+ * Whether the chosen style decides what this variation of a tool draws. Not for the × helper of Line
+ * and Edge or for Edge's eraser, which always do the same; nor for Multicolor, whose swatches are
+ * things to do to the selected cells and not a choice that stays.
+ */
+export const styled = (tool, sub) => !!TOOL[tool].styles && tool !== 'multicolor'
+  && !((tool === 'line' || tool === 'lineE') && sub === '4') && !(tool === 'lineE' && sub === '5');
+/** Whether the custom colour, when one is on, colours what this variation draws. */
+export const tinted = (tool, sub) => COLORABLE.includes(tool) && !(tool === 'lineE' && sub === '5');
+
 /** The variant that, in place of a digit, turns single segments on and off where they are clicked. */
 export const SEGMENT = 11;
 /** Where each segment's middle lies from the cell's centre, in cells. */

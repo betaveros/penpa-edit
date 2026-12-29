@@ -1,7 +1,7 @@
 // The control rows above the board: Edit, Mode, Sub, Style and the Tab list.
 // Built entirely from editor/modes.js; there is no per-tool markup here.
 
-import { TOOLS, TOOL, subLabel, COLORABLE, ORIENTATIONS, SHAPE_GROUPS, SHAPE_ICON, SHAPE_NOTE, SIZE_NAME, SEGMENT, isDigital } from '../editor/modes.js';
+import { TOOLS, TOOL, subLabel, COLORABLE, ORIENTATIONS, SHAPE_GROUPS, SHAPE_ICON, SHAPE_NOTE, SIZE_NAME, SEGMENT, isDigital, styled, tinted } from '../editor/modes.js';
 import { offers } from '../editor/boards.js';
 import { GENRES } from '../editor/genres.js';
 import { t } from './i18n.js';
@@ -155,7 +155,7 @@ export class Toolbar {
       styles.slice(-tool.styles.length).slice(0, 10).forEach((button, i) => button.append(el('span', { className: 'key', ariaHidden: 'true', style: 'color: ' + keyInk(ed.tool, tool.styles[i][0]) }, String((i + 1) % 10))));
     }
     if (ed.tool === 'surface') this.secondary(styles, tool.styles);
-    if (COLORABLE.includes(ed.tool)) {
+    if (tinted(ed.tool, ed.sub)) {
       const on = !!ed.settings.customColor, picker = this.picker;
       if (on && picker.value !== ed.settings.customColor) picker.value = ed.settings.customColor;
       if (ed.tool === 'surface' || ed.tool === 'multicolor') {
@@ -168,8 +168,7 @@ export class Toolbar {
         styles.push(this.check('custom-on', 'Custom colour', on, (v) => { ed.settings.customColor = v ? picker.value : null; ed.redraw(); }), on ? picker : null);
       }
     }
-    // The × helper of Line and Edge is always drawn the same: no styles to choose there.
-    if ((ed.tool === 'line' || ed.tool === 'lineE') && ed.sub === '4') styles.length = 0;
+    if (!styled(ed.tool, ed.sub) && ed.tool !== 'multicolor') styles.length = 0; // nothing to choose where the styles do not apply
     r.style.body.className = line;
     r.style.body.replaceChildren(...styles.filter(Boolean));
     r.style.row.hidden = !styles.length;
@@ -262,13 +261,23 @@ export class Toolbar {
   slotLabel(slot) {
     // As short as still says which: the default variation goes unsaid, a composite or special mark is
     // named by itself, a shape is its picture, and a variation shown by an example uses the example's name.
-    const tool = TOOL[slot.tool], ed = this.app.editor;
-    if (slot.tool === 'symbol') return [shapeSwatch(slot.sub, firstVariant(slot.sub, ed.parts(slot.sub)))];
-    const sub = slot.sub === undefined ? '' : hasExample(slot.tool, slot.sub) ? exampleName(slot.tool, slot.sub) : subLabel(slot.tool, slot.sub);
-    const parts = slot.tool === 'combi' || slot.tool === 'special' ? [sub] : [tool.short || tool.label, sub === 'Normal' ? '' : sub];
-    const out = [parts.filter(Boolean).map((part) => t(part)).join(' ')];
-    if (slot.style !== undefined && tool.styles && slot.tool !== 'symbol') out.push(styleSwatch(slot.tool, slot.style));
-    return out;
+    // Whatever else the entry keeps is shown where it is not the usual, so that entries that differ look different.
+    const tool = TOOL[slot.tool], ed = this.app.editor, out = [];
+    const tint = typeof slot.color === 'string' && /^#[0-9a-f]{6}$/i.test(slot.color) ? el('span', { className: 'tint', style: 'background: ' + slot.color, title: 'Custom colour' }) : null;
+    if (slot.tool === 'symbol') {
+      out.push(shapeSwatch(slot.sub, slot.variant ?? firstVariant(slot.sub, ed.parts(slot.sub))));
+      if (slot.style === 2) out.push(el('small', { title: 'In front of lines', 'data-own-text': '' }, '↑'));
+    } else {
+      const sub = slot.sub === undefined ? '' : hasExample(slot.tool, slot.sub) ? exampleName(slot.tool, slot.sub) : subLabel(slot.tool, slot.sub);
+      const parts = slot.tool === 'combi' || slot.tool === 'special' ? [sub] : [tool.short || tool.label, sub === 'Normal' ? '' : sub];
+      out.push(parts.filter(Boolean).map((part) => t(part)).join(' '));
+      // In Surface a custom colour is painted in place of the style's.
+      if (slot.style !== undefined && styled(slot.tool, slot.sub) && !(slot.tool === 'surface' && tint)) out.push(styleSwatch(slot.tool, slot.style));
+      if (slot.tool === 'surface' && slot.second !== undefined && slot.second !== 2) out.push(el('small', { 'data-own-text': '' }, '/'), styleSwatch('surface', slot.second));
+      if (slot.tool === 'number' && slot.turn !== undefined && slot.turn !== 'R') out.push(orientationSwatch(slot.turn));
+    }
+    if (tint) out.splice(slot.tool === 'surface' ? 1 : out.length, 0, tint);
+    return out.filter(Boolean);
   }
 
   check(id, label, checked, onChange, disabled = false) {

@@ -41,6 +41,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .slot { display: inline-flex; }
 .slot button:first-child { display: inline-flex; align-items: center; gap: 5px; border-radius: 4px 0 0 4px; }
 .slot canvas { width: 18px !important; height: 18px !important; }
+.slot .tint { width: 12px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); }
 .slot .remove { border-left: 0; border-radius: 0 4px 4px 0; padding: 3px 5px; }
 
 #title { margin: 0; font-weight: 600; }
@@ -57,8 +58,12 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 #pointers > .pointer > svg { flex: none; }
 #pointers > .pointer > span { margin: 12px 0 0 -2px; padding: 0 4px; border-radius: 3px; color: #fff; font-size: 11px; line-height: 15px; }
 #pointers > .pointer > span:empty, #pointers.nameless > .pointer > span { display: none; }
-#room[data-state="open"] { border-color: #1a9c3c; box-shadow: 0 0 0 1px #1a9c3c; } /* the room: green while connected, red when not */
-#room[data-state="lost"], #room[data-state="flooded"] { border-color: #d32f2f; box-shadow: 0 0 0 1px #d32f2f; }
+#room { gap: 2px; font-weight: normal; font-variant-numeric: tabular-nums; }
+#room > svg:not(:last-child) { width: 13px; height: 13px; stroke-width: 1.8; } /* smaller beside a count, its arcs drawn heavier to stay as visible */
+#room > svg:not(:last-child) > path { stroke-width: 2.1; } /* and its tick heavier still */
+#room > .small { font-size: 0.78em; letter-spacing: -0.03em; }
+#room[data-state="open"] { color: #14832f; } /* the room: green and ticked while connected, red and struck through when not */
+#room[data-state="off"] { color: #d32f2f; }
 #pointers > .ping { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 15px solid; border-radius: 50%; box-sizing: border-box; animation: ping 0.7s ease-out both; }
 @keyframes ping { from { transform: scale(0.08); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 
@@ -205,3 +210,18 @@ dialog a { color: inherit; }
 /* The Tab list runs out to the edge its tools scroll under, like the tabs, and at its end leaves the same 9px. */
 [data-row="tab"] > .strip { flex: 1; min-width: 0; margin-right: -9px; }
 [data-row="tab"] > .strip::after { content: ''; flex: none; width: 1px; } /* with the gap before it and the padding after, 9px */
+/* Export and Load are words where there is room and pictures on a narrow screen. */
+.shrinks > .glyph { display: none; }
+#name > .short { display: none; }
+@media (max-width: 480px) {
+  #name > .long { display: none; }
+  #name > .short { display: inline; }
+  .shrinks { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; padding-left: 0; padding-right: 0; }
+  .shrinks > .glyph { display: block; }
+  .shrinks > span { display: none; }
+}
+/* The top row: every button as tall as the tallest. */
+.row.top { align-items: stretch; }
+.row.top > #name { align-self: center; }
+/* ...and every picture button the same width. */
+.row.top > .icon { box-sizing: border-box; width: 36px; min-width: 0; padding-left: 0; padding-right: 0; }

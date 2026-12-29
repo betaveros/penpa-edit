@@ -21,5 +21,6 @@ checkout of [swaroopg92/penpa-edit](https://github.com/swaroopg92/penpa-edit).
 | `pltest.py` | puzz.link addresses decode as in Penpa (`plcases.json`) |
 | `convtest.py` | links survive decoding and encoding |
 | `clipkeys.py` | copy, cut and paste keys |
+| `tabtest.py` | Tab-list entries match the current choice exactly when nothing that decides the tool's behaviour differs |
 | `livetest.py`, `cursortest.py`, `pingtest.py`, `hostile.py` | live rooms, their pointers, names and pings (needs `PORT=8803 python3 relay/relay.py`), and a misbehaving server |
 | `i18ntest.py`, `settest.py`, `wraptest.py`, `asktest.py`, `edgetest.py`, `smoke.py` | interface checks |

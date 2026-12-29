@@ -1,7 +1,7 @@
 // Editor: the interactive state around a Puzzle (active tool, cursor,
 // selection, tab list) and the routing of pointer and key input to tools.
 
-import { TOOL, subsOf, defaultMode, isDigital } from './modes.js';
+import { TOOL, subsOf, defaultMode, isDigital, styled, tinted } from './modes.js';
 import { NATIVE_TOOLS } from './tools.js';
 import { PenpaHost } from '../legacy/host.js';
 import { boardOf, offers } from './boards.js';
@@ -12,7 +12,7 @@ export class Editor {
   constructor(puzzle, { mode, slots, settings } = {}) {
     this.puzzle = puzzle;
     this.mode = mode || defaultMode();
-    this.slots = slots || [];           // tab list: [{tool, sub?, style?}]
+    this.slots = slots || [];           // tab list: see currentSlot
     this.slotIndex = -1;
     this.settings = { secondColor: 2, drawEdges: false, showSolution: true, customColor: null, ...settings };
     this.cursor = puzzle.grid.cells[0] ?? 0;
@@ -120,13 +120,36 @@ export class Editor {
 
   // ---- tab list -----------------------------------------------------------
 
-  currentSlot() { const s = { tool: this.tool }; if (this.sub) s.sub = this.sub; if (TOOL[this.tool].styles) s.style = this.style; return s; }
+  /**
+   * What the Tab list keeps of the current choice: everything chosen in the toolbar that decides
+   * what the tool then does, and nothing that does not, so that two entries are the same exactly
+   * when they behave the same.
+   *   tool, sub   the mode and its variation
+   *   style       where the style is what gets drawn (see `styled`)
+   *   variant     which of a shape's variants a click places (shapes placed whole)
+   *   color       the custom colour, or null for none, where one would colour the marks
+   *   second      Surface: the right button's colour
+   *   turn        Number, on square boards: the text's direction
+   * An entry may leave any of these but the tool out (the genre lists and Penpa's tab lists do); what it leaves out it does not care about.
+   */
+  currentSlot() {
+    const tool = this.tool, sub = this.sub, s = { tool };
+    if (sub) s.sub = sub;
+    if (styled(tool, sub)) s.style = this.style;
+    if (tool === 'symbol' && !this.parts(sub)) s.variant = this.variant;
+    if (tinted(tool, sub)) s.color = this.settings.customColor || null;
+    if (tool === 'surface') s.second = this.settings.secondColor;
+    if (tool === 'number' && this.board.square) s.turn = this.state.number[2] || 'R';
+    return s;
+  }
   slotMatches(slot) {
-    return slot.tool === this.tool && (slot.sub === undefined || slot.sub === this.sub) && (slot.style === undefined || slot.style === this.style);
+    const now = this.currentSlot();
+    return slot.tool === now.tool && Object.keys(now).every((k) => slot[k] === undefined || slot[k] === now[k]);
   }
   pinCurrent() {
-    const slot = this.currentSlot(), at = this.slots.findIndex((s) => JSON.stringify(s) === JSON.stringify(slot));
-    if (at >= 0) this.slots.splice(at, 1); else this.slots.push(slot);
+    const now = this.currentSlot(), same = (s) => Object.keys(now).every((k) => s[k] === now[k]);
+    const at = this.slots.findIndex(same);
+    if (at >= 0) this.slots.splice(at, 1); else this.slots.push(now);
     this.redraw();
   }
   unpin(index) { this.slots.splice(index, 1); this.redraw(); }
@@ -135,6 +158,11 @@ export class Editor {
     if (!slot) return;
     this.slotIndex = index;
     this.setTool(slot.tool, slot.sub, slot.style);
+    if (slot.variant !== undefined) this.variant = slot.variant;
+    if (slot.color !== undefined) this.settings.customColor = slot.color;
+    if (slot.second !== undefined) this.settings.secondColor = slot.second;
+    if (slot.turn !== undefined && slot.tool === 'number') this.state.number[2] = slot.turn;
+    this.redraw();
   }
   cycleSlot(step) {
     if (!this.slots.length) return false;
