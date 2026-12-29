@@ -140,8 +140,8 @@
   <p><label for="meta-source">Source</label> <input id="meta-source" type="url"></p>
   <p><label for="meta-rules">Rules</label> <textarea id="meta-rules" class="prose" rows="3"></textarea></p>
   <p class="row" id="share-kind"><span>Link:</span>
-    <button type="button" data-kind="edit">Editing</button>
-    <button type="button" data-kind="solve">Solving</button>
+    <button type="button" data-kind="edit">Editing problem+solution</button>
+    <button type="button" data-kind="solve">Solving (omit solution)</button>
     <button type="button" data-kind="check">Solving with answer check</button>
     <button type="button" data-kind="replay">Replay of this solve</button>
     <button type="button" data-kind="contest">Contest</button></p>
@@ -152,9 +152,9 @@
     </section>
     <section class="panel" id="live-dialog" role="tabpanel">
     <div id="live-off">
-      <p class="row" id="live-start"><span>Start a room for:</span>
-        <button type="button" data-kind="edit">Editing</button>
-        <button type="button" data-kind="solve">Solving</button></p>
+      <p class="row" id="live-start"><span>Start a room on:</span>
+        <button type="button" data-layer="q">Problem</button>
+        <button type="button" data-layer="a">Solution</button></p>
     </div>
     <div id="live-on" hidden>
       <p><textarea id="live-link" rows="4" readonly spellcheck="false" aria-label="Link"></textarea></p>

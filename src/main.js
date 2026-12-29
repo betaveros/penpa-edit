@@ -95,7 +95,7 @@ class App {
     let mayEditProblem = false;
     ed.setLayer = (id) => {
       if (id !== 'q' || ed.layerId === 'q' || !this.solving || mayEditProblem) return setLayer(id);
-      this.ask('Problem', t('This link is for solving. Edit the problem itself?'), 'Edit', () => { mayEditProblem = true; setLayer('q'); });
+      this.ask('Problem', t(this.live ? 'This room is for the solution. Edit the problem itself?' : 'This link is for solving. Edit the problem itself?'), 'Edit', () => { mayEditProblem = true; setLayer('q'); });
     };
     this.solving = false;
     puzzle.clock = () => Math.round(this.elapsed() / 100) * 100;
@@ -374,17 +374,17 @@ class App {
   // ---- live rooms -------------------------------------------------------
 
   /** Join a room on this page's server; the board becomes the room's, or starts the room if it is empty. */
-  async joinRoom({ id, solving = false }) {
+  async joinRoom({ id, layer = 'q' }) {
     const relay = await this.relay;
     if (!relay) return;
-    const where = { id, relay, solving };
+    const where = { id, relay, layer };
     this.leaveRoom();
     this.setContest(false);
     if (this.replay) this.setReplay(null);
     this.room = { ...where, members: 0, state: 'connecting' };
-    // In a room for solving everyone starts on the Solution layer and is asked before touching the problem, as with a solving link.
-    this.solving = solving;
-    if (solving) this.editor.setLayer('a');
+    // Everyone starts on the room's layer. On Solution they are asked before touching the problem, as with a solving link.
+    const solving = this.solving = layer === 'a';
+    this.editor.setLayer(layer);
     this.live = new Session(where, {
       puzzle: () => this.editor.puzzle,
       snapshot: async () => (await this.link('', 'edit')).slice(1),
@@ -606,12 +606,12 @@ class App {
       $('live-off').hidden = !!r; $('live-on').hidden = !r;
       if (r) {
         $('live-link').value = roomLink(location.origin + location.pathname + location.search, r);
-        $('live-state').textContent = r.state === 'open' ? t(r.solving ? '{0} here. The link is for solving.' : '{0} here. The link is for editing.', r.members)
+        $('live-state').textContent = r.state === 'open' ? t(r.layer === 'a' ? '{0} here. The link opens on Solution.' : '{0} here. The link opens on Problem.', r.members)
           : t({ lost: 'Reconnecting.', flooded: 'Disconnected: the room was sending more changes than people could make.' }[r.state] || 'Connecting.');
       }
     };
     $('live').addEventListener('click', () => { showLivePrefs(); this.fillLive(); });
-    $('live-start').addEventListener('click', (e) => { if (e.target.dataset.kind) this.joinRoom(newRoom(e.target.dataset.kind === 'solve')); });
+    $('live-start').addEventListener('click', (e) => { if (e.target.dataset.layer) this.joinRoom(newRoom(e.target.dataset.layer)); });
     $('live-leave').addEventListener('click', () => this.leaveRoom());
     $('live-copy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($('live-link').value); $('live-copy').textContent = t('Copied'); }

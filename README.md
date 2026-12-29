@@ -110,10 +110,9 @@ The keypad's character sets (`ui/keysets.js`) are Penpa's panel sets, with a Tex
 ## Live rooms
 
 Export → Live makes a room with the current board on the server the page came from and gives its link;
-everyone who opens the link edits the same board. Starting one means choosing what it is for: **Editing**
-(`…#live=<id>`), or **Solving** (`…#live=<id>&for=solving`), where everyone starts on the Solution layer and
-is asked before editing the problem, as with a solving link. The choice is only in the link: the server
-holds both layers either way. The Live tab only shows when that server is the one below.
+everyone who opens the link edits the same board, both layers of it. Starting one means choosing the layer
+people start on: **Problem** (`…#live=<id>`) or **Solution** (`…#live=<id>&on=solution`), where they are also
+asked before editing the problem, as with a solving link. The choice is only in the link. The Live tab only shows when that server is the one below.
 
 **Pointers.** Each person sees the others' pointers over the board as small coloured arrows
 (`ui/pointers.js`): a mouse while it is over the board, a finger while it touches. Positions are in the

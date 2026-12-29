@@ -5,7 +5,7 @@ with sync_playwright() as p:
         pg=b.new_context(viewport={'width':900,'height':850}).new_page(); pg.on('pageerror',lambda e:errs.append(str(e)[:300])); return pg
     A=page(); A.goto('http://localhost:8803/'); A.wait_for_function('!!window.app && !!app.editor'); A.wait_for_timeout(500)
     A.click('#settings'); A.locator('[data-pref=wheelTabs]').check(); A.screenshot(path='out/settings.png'); A.keyboard.press('Escape')
-    A.click('#menu-export'); A.click('#live'); A.wait_for_timeout(200); A.fill('#pref-name','β <b>x</b>'); A.locator('#pref-name').dispatch_event('change'); A.click('#live-start [data-kind=edit]'); A.wait_for_function("location.hash.includes('live=')"); A.wait_for_timeout(300); A.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    A.click('#menu-export'); A.click('#live'); A.wait_for_timeout(200); A.fill('#pref-name','β <b>x</b>'); A.locator('#pref-name').dispatch_event('change'); A.click('#live-start [data-layer=q]'); A.wait_for_function("location.hash.includes('live=')"); A.wait_for_timeout(300); A.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
     B=page(); B.goto(A.url); B.wait_for_function('!!window.app && !!app.live'); B.wait_for_timeout(800)
     box=A.locator('#board').bounding_box(); bb=B.locator('#board').bounding_box()
     B.bring_to_front(); A.mouse.move(box['x']+100, box['y']+150); A.mouse.move(box['x']+120, box['y']+151); B.wait_for_timeout(600)
