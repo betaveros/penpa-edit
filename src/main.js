@@ -577,7 +577,7 @@ class App {
       if (this.hasWork()) this.ask('Load', t(this.live ? 'Replace the board for everyone in the room?' : 'Replace the current board? Everything on it will be lost.'), 'Load', load); else load();
     });
 
-    // Live rooms: Export → Live, offered when the server the page came from is also a relay (relay/relay.js).
+    // Live rooms: Export → Live, offered when the server the page came from is also a relay (relay/relay.py).
     $('live').hidden = true;
     this.relay = findRelay().then((relay) => { $('live').hidden = !relay; return relay; });
     this.fillLive = () => {

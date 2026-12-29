@@ -1,4 +1,4 @@
-// A live room's connection to the server it lives on (relay/relay.js).
+// A live room's connection to the server it lives on (relay/relay.py).
 //
 // What arrives is treated as data from a stranger: it is parsed as JSON and nothing in it is
 // ever run or put into the page as markup. A server gone bad can show a different board;

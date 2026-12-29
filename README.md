@@ -17,7 +17,8 @@ Any static host works, GitHub Pages included (serve the repository root). A Penp
 
 Live rooms need the small server in `relay/`, which also serves these files:
 
-    node relay/relay.js              # Node 18 or later, no packages; PORT, HOST, DATA_DIR and others in its header
+    pip install aiohttp              # its one package (3.9 or later); Python 3.9 or later
+    python3 relay/relay.py           # PORT, HOST, DATA_DIR and others in its header
 
 On a static host the Live tab is simply not offered.
 
@@ -38,7 +39,7 @@ The whole repository is MIT-licensed; `LICENSE` carries Penpa's copyright lines 
     src/penpa/codec.js     Penpa link ⇄ plain PenpaFile (inflate, token table, records)
     src/penpa/convert.js   PenpaFile ⇄ Puzzle
     src/collab/            live rooms: room.js (connection to the server), session.js (keeping boards the same)
-    relay/relay.js         the server: these static files plus the relay for live rooms
+    relay/relay.py         the server: these static files plus the relay for live rooms
     src/penpa/puzzlink.js  puzz.link address → Puzzle (a board for Penpa's decoder to write on)
     src/grid/square.js     square boards: point numbering, adjacency, coordinates, hit-testing
     src/grid/points.js     every other board, as a table of points, behind the same interface
@@ -122,7 +123,8 @@ A pointer message may also carry `name` (set in the Live tab, shown beside the a
 spreads from that spot on everyone's board. Pings are sent at most about three a second, and a page
 shows at most 24 rings at once and one per person each quarter second.
 
-**Server.** `node relay/relay.js`, then open http://localhost:8080/ — one file, no dependencies, Node 18+.
+**Server.** `python3 relay/relay.py`, then open http://localhost:8080/ — one file, Python 3.9+ with aiohttp
+(`pip install -r relay/requirements.txt`).
 It serves this folder as plain static files and keeps rooms under `/room`. Settings are environment
 variables: `PORT` (8080), `HOST` (127.0.0.1, this machine only; `0.0.0.0` to be reachable directly), `STATIC_DIR` (this folder), `DATA_DIR` (unset: rooms are kept in memory and lost
 on restart), `MAX_MESSAGE`, `MAX_MARKS`, `IDLE_DAYS`. The static files can equally be served by something

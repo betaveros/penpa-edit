@@ -29,7 +29,7 @@ with sync_playwright() as p:
     st = json.loads(raw.split('data: ', 1)[1].split('\n')[0]); print('  server holds a board link of', len(st['board']['link']), 'chars and', len(st['marks']), 'marks after 320 edits')
     C = page(); C.goto(link); C.wait_for_function('!!window.app && app.room && app.room.state === "open"'); print('10 late joiner', same(A, B, C))
     # the relay loses everything
-    subprocess.run(['pkill', '-f', 'relay/relay.js']); time.sleep(1); subprocess.Popen('PORT=8803 node ../relay/relay.js > out/relay.log 2>&1', shell=True); A.wait_for_timeout(6000)
+    subprocess.run(['pkill', '-f', 'relay/relay.py']); time.sleep(1); subprocess.Popen('PORT=8803 python3 ../relay/relay.py > out/relay.log 2>&1', shell=True); A.wait_for_timeout(6000)
     B.evaluate('app.editor.puzzle.set("surface", app.editor.grid.cells[0], 7)'); print('11 relay restarted empty', same(A, B, C, wait=2500), A.evaluate('app.room.state'))
     A.click('#room'); A.click('#live-leave'); A.evaluate('app.editor.puzzle.set("surface", app.editor.grid.cells[1], 8)'); ok, _ = same(A, B); print('12 after leaving, edits stay local:', not ok, 'hash', A.evaluate('location.hash') or '(none)')
     print('errors', A.errs, B.errs, C.errs)
