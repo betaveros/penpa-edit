@@ -7,12 +7,13 @@
 const random = (n) => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /** A new room's name. It is the only thing needed to join, so it is long and random. */
-export const newRoom = () => ({ id: random(15) });
+/** A room is for editing or for solving. Its link says which; the server neither knows nor cares. */
+export const newRoom = (solving) => ({ id: random(15), solving });
 
-export const roomLink = (page, { id }) => `${page}#live=${id}`;
+export const roomLink = (page, { id, solving }) => `${page}#live=${id}${solving ? '&for=solving' : ''}`;
 export function parseRoomLink(hash) {
   const m = /[#&]live=([A-Za-z0-9_-]{8,64})(?:&|$)/.exec(hash || '');
-  return m ? { id: m[1] } : null;
+  return m ? { id: m[1], solving: /[#&]for=solving(?:&|$)/.test(hash) } : null;
 }
 
 /** The relay is the server the page came from: `room` beside the page. Resolves to its address if it is there. */

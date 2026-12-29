@@ -152,7 +152,9 @@
     </section>
     <section class="panel" id="live-dialog" role="tabpanel">
     <div id="live-off">
-      <p class="row"><button type="button" id="live-start" autofocus>Start a room with this board</button></p>
+      <p class="row" id="live-start"><span>Start a room for:</span>
+        <button type="button" data-kind="edit">Editing</button>
+        <button type="button" data-kind="solve">Solving</button></p>
     </div>
     <div id="live-on" hidden>
       <p><textarea id="live-link" rows="4" readonly spellcheck="false" aria-label="Link"></textarea></p>

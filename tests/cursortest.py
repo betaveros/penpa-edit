@@ -5,7 +5,7 @@ with sync_playwright() as p:
     def page():
         pg=b.new_context(viewport={'width':900,'height':850}).new_page(); pg.on('pageerror',lambda e:errs.append(str(e)[:300])); return pg
     A=page(); A.goto('http://localhost:8803/'); A.wait_for_function('!!window.app && !!app.editor'); A.wait_for_timeout(500)
-    A.click('#menu-export'); A.click('#live'); A.wait_for_timeout(200); A.click('#live-start'); A.wait_for_function("location.hash.includes('live=')"); A.wait_for_timeout(300); A.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    A.click('#menu-export'); A.click('#live'); A.wait_for_timeout(200); A.click('#live-start [data-kind=edit]'); A.wait_for_function("location.hash.includes('live=')"); A.wait_for_timeout(300); A.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
     B=page(); B.goto(A.url); B.wait_for_function('!!window.app && !!app.live'); B.wait_for_timeout(800)
     box=A.locator('#board').bounding_box()
     B.bring_to_front(); A.mouse.move(box['x']+100, box['y']+150); A.mouse.move(box['x']+101, box['y']+151); B.wait_for_timeout(600)

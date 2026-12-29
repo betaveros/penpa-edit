@@ -374,14 +374,17 @@ class App {
   // ---- live rooms -------------------------------------------------------
 
   /** Join a room on this page's server; the board becomes the room's, or starts the room if it is empty. */
-  async joinRoom({ id }) {
+  async joinRoom({ id, solving = false }) {
     const relay = await this.relay;
     if (!relay) return;
-    const where = { id, relay };
+    const where = { id, relay, solving };
     this.leaveRoom();
     this.setContest(false);
     if (this.replay) this.setReplay(null);
     this.room = { ...where, members: 0, state: 'connecting' };
+    // In a room for solving everyone starts on the Solution layer and is asked before touching the problem, as with a solving link.
+    this.solving = solving;
+    if (solving) this.editor.setLayer('a');
     this.live = new Session(where, {
       puzzle: () => this.editor.puzzle,
       snapshot: async () => (await this.link('', 'edit')).slice(1),
@@ -389,7 +392,7 @@ class App {
       load: async (link) => {
         const file = await decode('#' + link), ed = this.editor;
         this.fromRoom = true;
-        try { this.open(toPuzzle(file), { mode: ed.mode, slots: ed.slots, settings: ed.settings, version: file.version }); } finally { this.fromRoom = false; }
+        try { this.open(toPuzzle(file), { mode: ed.mode, slots: ed.slots, settings: ed.settings, version: file.version }); this.solving = solving; } finally { this.fromRoom = false; }
       },
       // However fast changes arrive, listeners (saving, the answer check, redrawing) hear of them at most every 30 ms.
       changed: () => { this.remoteTimer ??= setTimeout(() => { this.remoteTimer = null; this.editor.puzzle.emit(); this.signature = null; this.schedule(); }, 30); },
@@ -603,12 +606,12 @@ class App {
       $('live-off').hidden = !!r; $('live-on').hidden = !r;
       if (r) {
         $('live-link').value = roomLink(location.origin + location.pathname + location.search, r);
-        $('live-state').textContent = r.state === 'open' ? t('{0} here. Anyone with the link can edit.', r.members)
+        $('live-state').textContent = r.state === 'open' ? t(r.solving ? '{0} here. The link is for solving.' : '{0} here. The link is for editing.', r.members)
           : t({ lost: 'Reconnecting.', flooded: 'Disconnected: the room was sending more changes than people could make.' }[r.state] || 'Connecting.');
       }
     };
     $('live').addEventListener('click', () => { showLivePrefs(); this.fillLive(); });
-    $('live-start').addEventListener('click', () => this.joinRoom(newRoom()));
+    $('live-start').addEventListener('click', (e) => { if (e.target.dataset.kind) this.joinRoom(newRoom(e.target.dataset.kind === 'solve')); });
     $('live-leave').addEventListener('click', () => this.leaveRoom());
     $('live-copy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($('live-link').value); $('live-copy').textContent = t('Copied'); }

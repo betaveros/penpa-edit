@@ -11,7 +11,7 @@ with sync_playwright() as p:
     A.goto('http://localhost:8803/'); A.wait_for_function('!!window.app && !!app.editor')
     A.evaluate('''(() => { app.newGrid(6, 6, 38); const c = app.editor.grid.cells, p = app.editor.puzzle; p.set("surface", c[0], 1); p.set("number", c[1], ["3", 1, "1"]); })()''')
     # through the UI: Export -> Live -> Start a room
-    A.click('#menu-export'); A.click('#live'); A.click('#live-start'); A.wait_for_function('app.room && app.room.state === "open"')
+    A.click('#menu-export'); A.click('#live'); A.click('#live-start [data-kind=edit]'); A.wait_for_function('app.room && app.room.state === "open"')
     link = A.evaluate('document.getElementById("live-link").value'); print('link', link[:36], '…', 'indicator:', A.evaluate('document.getElementById("room").textContent'))
     A.evaluate('document.getElementById("export-dialog").close()')
     B.goto(link); B.wait_for_function('!!window.app && app.room && app.room.state === "open"'); print('1 join gets the board', same(A, B))
